@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ISO 13485 是正処置管理システム (CAPA)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            color: #333;
+            font-size: 1.8em;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .panel h2 {
+            color: #333;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #555;
+            font-size: 0.85em;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.9em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        /* CAPA List Styles */
+        .capa-list {
+            max-height: calc(100vh - 200px);
+            overflow-y: auto;
+        }
+
+        .capa-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 4px solid #667eea;
+        }
+
+        .capa-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .capa-item.selected {
+            background: #e3e8ff;
+            border-left-color: #764ba2;
+        }
+
+        .capa-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .capa-number {
+            font-weight: 700;
+            color: #333;
+        }
+
+        .capa-status {
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: 600;
+        }
+
+        .status-draft { background: #ffc107; color: #333; }
+        .status-investigation { background: #17a2b8; color: white; }
+        .status-action { background: #fd7e14; color: white; }
+        .status-verification { background: #6f42c1; color: white; }
+        .status-completed { background: #28a745; color: white; }
+        .status-closed { background: #6c757d; color: white; }
+
+        .capa-title {
+            font-size: 0.9em;
+            color: #555;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .capa-date {
+            font-size: 0.75em;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        /* Priority indicators */
+        .priority-high { border-left-color: #dc3545 !important; }
+        .priority-medium { border-left-color: #ffc107 !important; }
+        .priority-low { border-left-color: #28a745 !important; }
+
+        /* Detail Panel */
+        .detail-panel {
+            min-height: 500px;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #e9ecef;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: #666;
+            font-size: 0.9em;
+            transition: all 0.3s;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+        }
+
+        .tab:hover {
+            color: #667eea;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            font-weight: 600;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Why Analysis */
+        .why-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .why-label {
+            background: #667eea;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8em;
+            font-weight: 600;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .why-input {
+            flex: 1;
+        }
+
+        /* Action Items */
+        .action-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+
+        .action-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .action-item-title {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        /* Search and Filter */
+        .search-filter {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .search-filter input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .search-filter select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        /* Statistics */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: 700;
+        }
+
+        .stat-label {
+            font-size: 0.8em;
+            opacity: 0.9;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #888;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .modal h3 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        /* Print styles */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .panel {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+
+            .btn, .tabs {
+                display: none;
+            }
+        }
+
+        /* Verification checklist */
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            margin-bottom: 8px;
+        }
+
+        .checklist-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+        }
+
+        .checklist-item label {
+            flex: 1;
+            cursor: pointer;
+        }
+
+        /* Timeline */
+        .timeline {
+            border-left: 2px solid #667eea;
+            padding-left: 20px;
+            margin-left: 10px;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 20px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -26px;
+            top: 5px;
+            width: 12px;
+            height: 12px;
+            background: #667eea;
+            border-radius: 50%;
+        }
+
+        .timeline-date {
+            font-size: 0.75em;
+            color: #888;
+        }
+
+        .timeline-content {
+            margin-top: 5px;
+            font-size: 0.9em;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .action-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ISO 13485 是正処置管理システム</h1>
+            <p>CAPA (Corrective and Preventive Action) Management System - 条項 8.5.2準拠</p>
+        </header>
+
+        <!-- Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="statTotal">0</div>
+                <div class="stat-label">総件数</div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #ffc107 0%, #ff8c00 100%);">
+                <div class="stat-value" id="statOpen">0</div>
+                <div class="stat-label">対応中</div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);">
+                <div class="stat-value" id="statOverdue">0</div>
+                <div class="stat-label">期限超過</div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #28a745 0%, #218838 100%);">
+                <div class="stat-value" id="statClosed">0</div>
+                <div class="stat-label">完了</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Left Panel: CAPA List -->
+            <div class="panel">
+                <h2>是正処置一覧</h2>
+
+                <div class="search-filter">
+                    <input type="text" id="searchInput" placeholder="検索...">
+                    <select id="filterStatus">
+                        <option value="">全て</option>
+                        <option value="draft">起票済み</option>
+                        <option value="investigation">調査中</option>
+                        <option value="action">処置実施中</option>
+                        <option value="verification">有効性検証中</option>
+                        <option value="completed">完了</option>
+                        <option value="closed">クローズ</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-primary" style="width: 100%; margin-bottom: 15px;" onclick="createNewCAPA()">
+                    + 新規是正処置を起票
+                </button>
+
+                <div class="capa-list" id="capaList">
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                            <polyline points="10 9 9 9 8 9"></polyline>
+                        </svg>
+                        <p>是正処置がありません</p>
+                        <p style="font-size: 0.8em;">「新規是正処置を起票」をクリックして開始</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Detail -->
+            <div class="panel detail-panel" id="detailPanel">
+                <div class="empty-state" id="noSelectionState">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    <p>是正処置を選択してください</p>
+                    <p style="font-size: 0.8em;">左のリストから選択するか、新規作成してください</p>
+                </div>
+
+                <div id="detailContent" style="display: none;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h2 id="detailTitle">CAPA-001</h2>
+                        <div>
+                            <button class="btn btn-secondary" onclick="printCAPA()">印刷</button>
+                            <button class="btn btn-danger" onclick="deleteCAPA()">削除</button>
+                        </div>
+                    </div>
+
+                    <div class="tabs">
+                        <button class="tab active" data-tab="basic">基本情報</button>
+                        <button class="tab" data-tab="analysis">原因分析</button>
+                        <button class="tab" data-tab="actions">是正処置</button>
+                        <button class="tab" data-tab="verification">有効性検証</button>
+                        <button class="tab" data-tab="history">履歴</button>
+                    </div>
+
+                    <!-- Basic Info Tab -->
+                    <div class="tab-content active" id="tab-basic">
+                        <div class="form-group">
+                            <label>CAPA番号</label>
+                            <input type="text" id="capaNumber" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label>ステータス</label>
+                            <select id="capaStatus">
+                                <option value="draft">起票済み</option>
+                                <option value="investigation">調査中</option>
+                                <option value="action">処置実施中</option>
+                                <option value="verification">有効性検証中</option>
+                                <option value="completed">完了</option>
+                                <option value="closed">クローズ</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>発生日 *</label>
+                            <input type="date" id="occurrenceDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>報告者 *</label>
+                            <input type="text" id="reporter" placeholder="報告者名を入力" required>
+                        </div>
+                        <div class="form-group">
+                            <label>緊急度</label>
+                            <select id="priority">
+                                <option value="high">高 - 即時対応必要</option>
+                                <option value="medium" selected>中 - 通常対応</option>
+                                <option value="low">低 - 改善推奨</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>不適合の種類</label>
+                            <select id="ncType">
+                                <option value="product">製品不適合</option>
+                                <option value="process">プロセス不適合</option>
+                                <option value="complaint">顧客苦情</option>
+                                <option value="audit">監査指摘</option>
+                                <option value="regulatory">規制要求事項</option>
+                                <option value="other">その他</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>影響を受ける製品/プロセス</label>
+                            <input type="text" id="affectedProduct" placeholder="製品名またはプロセス名">
+                        </div>
+                        <div class="form-group">
+                            <label>不適合の説明 *</label>
+                            <textarea id="ncDescription" rows="4" placeholder="不適合の内容を詳細に記述してください（ISO 13485 8.5.2 a）" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>暫定処置（該当する場合）</label>
+                            <textarea id="immediateAction" rows="3" placeholder="緊急に実施した暫定的な処置があれば記載"></textarea>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="saveCAPA()">保存</button>
+                        </div>
+                    </div>
+
+                    <!-- Analysis Tab -->
+                    <div class="tab-content" id="tab-analysis">
+                        <h3 style="font-size: 1em; margin-bottom: 15px; color: #333;">5 Why分析（根本原因分析）</h3>
+                        <p style="font-size: 0.85em; color: #666; margin-bottom: 15px;">ISO 13485 8.5.2 b) 不適合の原因の特定</p>
+
+                        <div class="why-item">
+                            <span class="why-label">Why 1</span>
+                            <input type="text" class="why-input" id="why1" placeholder="なぜこの不適合が発生したか？">
+                        </div>
+                        <div class="why-item">
+                            <span class="why-label">Why 2</span>
+                            <input type="text" class="why-input" id="why2" placeholder="なぜ Why 1 が発生したか？">
+                        </div>
+                        <div class="why-item">
+                            <span class="why-label">Why 3</span>
+                            <input type="text" class="why-input" id="why3" placeholder="なぜ Why 2 が発生したか？">
+                        </div>
+                        <div class="why-item">
+                            <span class="why-label">Why 4</span>
+                            <input type="text" class="why-input" id="why4" placeholder="なぜ Why 3 が発生したか？">
+                        </div>
+                        <div class="why-item">
+                            <span class="why-label">Why 5</span>
+                            <input type="text" class="why-input" id="why5" placeholder="なぜ Why 4 が発生したか？（根本原因）">
+                        </div>
+
+                        <div class="form-group" style="margin-top: 20px;">
+                            <label>根本原因のまとめ</label>
+                            <textarea id="rootCause" rows="3" placeholder="分析に基づく根本原因を記述"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>是正処置の必要性評価</label>
+                            <p style="font-size: 0.85em; color: #666; margin-bottom: 10px;">ISO 13485 8.5.2 c) 不適合の再発防止のための処置の必要性の評価</p>
+                            <select id="actionRequired">
+                                <option value="yes">是正処置が必要</option>
+                                <option value="no">是正処置は不要（理由を記載のこと）</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>処置不要の場合の理由</label>
+                            <textarea id="noActionReason" rows="2" placeholder="是正処置が不要と判断した理由"></textarea>
+                        </div>
+
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="saveCAPA()">保存</button>
+                        </div>
+                    </div>
+
+                    <!-- Actions Tab -->
+                    <div class="tab-content" id="tab-actions">
+                        <p style="font-size: 0.85em; color: #666; margin-bottom: 15px;">ISO 13485 8.5.2 d) 必要な処置の決定及び実施</p>
+
+                        <div id="actionsList">
+                            <!-- Action items will be added here -->
+                        </div>
+
+                        <button class="btn btn-secondary" onclick="addActionItem()" style="margin-top: 10px;">
+                            + 処置項目を追加
+                        </button>
+
+                        <div class="form-group" style="margin-top: 20px;">
+                            <label>処置完了予定日</label>
+                            <input type="date" id="targetCompletionDate">
+                        </div>
+
+                        <div class="form-group">
+                            <label>処置の結果記録</label>
+                            <p style="font-size: 0.85em; color: #666; margin-bottom: 10px;">ISO 13485 8.5.2 e) 処置の結果の記録</p>
+                            <textarea id="actionResults" rows="4" placeholder="実施した処置の結果を記録"></textarea>
+                        </div>
+
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="saveCAPA()">保存</button>
+                        </div>
+                    </div>
+
+                    <!-- Verification Tab -->
+                    <div class="tab-content" id="tab-verification">
+                        <h3 style="font-size: 1em; margin-bottom: 15px; color: #333;">有効性検証</h3>
+                        <p style="font-size: 0.85em; color: #666; margin-bottom: 15px;">ISO 13485 8.5.2 f), g) 是正処置のレビュー及び有効性の検証</p>
+
+                        <div class="form-group">
+                            <label>検証方法</label>
+                            <textarea id="verificationMethod" rows="3" placeholder="有効性を検証する方法を記述"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>有効性検証チェックリスト</label>
+                        </div>
+
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check1">
+                            <label for="check1">是正処置が計画通り実施されたことを確認した</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check2">
+                            <label for="check2">不適合の再発がないことを確認した</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check3">
+                            <label for="check3">処置による悪影響がないことを確認した</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check4">
+                            <label for="check4">関連文書が更新されたことを確認した</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check5">
+                            <label for="check5">関係者への教育訓練が完了したことを確認した</label>
+                        </div>
+
+                        <div class="form-group" style="margin-top: 20px;">
+                            <label>検証結果</label>
+                            <select id="verificationResult">
+                                <option value="">未検証</option>
+                                <option value="effective">有効 - 是正処置は効果的であった</option>
+                                <option value="partial">部分的有効 - 追加処置が必要</option>
+                                <option value="ineffective">無効 - 再分析が必要</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>検証者</label>
+                            <input type="text" id="verifier" placeholder="検証実施者名">
+                        </div>
+
+                        <div class="form-group">
+                            <label>検証日</label>
+                            <input type="date" id="verificationDate">
+                        </div>
+
+                        <div class="form-group">
+                            <label>検証コメント</label>
+                            <textarea id="verificationComment" rows="4" placeholder="検証の詳細結果やコメント"></textarea>
+                        </div>
+
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="saveCAPA()">保存</button>
+                            <button class="btn btn-success" onclick="closeCAPA()">CAPAをクローズ</button>
+                        </div>
+                    </div>
+
+                    <!-- History Tab -->
+                    <div class="tab-content" id="tab-history">
+                        <h3 style="font-size: 1em; margin-bottom: 15px; color: #333;">変更履歴</h3>
+                        <div class="timeline" id="historyTimeline">
+                            <!-- History items will be added here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal-overlay" id="deleteModal">
+        <div class="modal">
+            <h3>削除確認</h3>
+            <p>この是正処置を削除してもよろしいですか？この操作は取り消せません。</p>
+            <div class="btn-group" style="justify-content: flex-end;">
+                <button class="btn btn-secondary" onclick="closeModal()">キャンセル</button>
+                <button class="btn btn-danger" onclick="confirmDelete()">削除</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data storage
+        let capaData = JSON.parse(localStorage.getItem('capaData')) || [];
+        let currentCapaId = null;
+        let actionCounter = 0;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCapaList();
+            updateStatistics();
+            setupEventListeners();
+        });
+
+        // Event listeners
+        function setupEventListeners() {
+            // Tab switching
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    tab.classList.add('active');
+                    document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+                });
+            });
+
+            // Search and filter
+            document.getElementById('searchInput').addEventListener('input', renderCapaList);
+            document.getElementById('filterStatus').addEventListener('change', renderCapaList);
+        }
+
+        // Generate CAPA number
+        function generateCapaNumber() {
+            const year = new Date().getFullYear();
+            const count = capaData.filter(c => c.number.startsWith(`CAPA-${year}`)).length + 1;
+            return `CAPA-${year}-${String(count).padStart(4, '0')}`;
+        }
+
+        // Create new CAPA
+        function createNewCAPA() {
+            const newCapa = {
+                id: Date.now().toString(),
+                number: generateCapaNumber(),
+                status: 'draft',
+                occurrenceDate: new Date().toISOString().split('T')[0],
+                reporter: '',
+                priority: 'medium',
+                ncType: 'product',
+                affectedProduct: '',
+                ncDescription: '',
+                immediateAction: '',
+                why1: '',
+                why2: '',
+                why3: '',
+                why4: '',
+                why5: '',
+                rootCause: '',
+                actionRequired: 'yes',
+                noActionReason: '',
+                actions: [],
+                targetCompletionDate: '',
+                actionResults: '',
+                verificationMethod: '',
+                checklist: [false, false, false, false, false],
+                verificationResult: '',
+                verifier: '',
+                verificationDate: '',
+                verificationComment: '',
+                history: [{
+                    date: new Date().toISOString(),
+                    action: '是正処置を起票',
+                    user: 'システム'
+                }],
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+            };
+
+            capaData.push(newCapa);
+            saveData();
+            renderCapaList();
+            updateStatistics();
+            selectCAPA(newCapa.id);
+        }
+
+        // Render CAPA list
+        function renderCapaList() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const filterStatus = document.getElementById('filterStatus').value;
+
+            let filteredData = capaData.filter(capa => {
+                const matchesSearch = capa.number.toLowerCase().includes(searchTerm) ||
+                    capa.ncDescription.toLowerCase().includes(searchTerm) ||
+                    capa.reporter.toLowerCase().includes(searchTerm);
+                const matchesFilter = !filterStatus || capa.status === filterStatus;
+                return matchesSearch && matchesFilter;
+            });
+
+            // Sort by date (newest first)
+            filteredData.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+            const listContainer = document.getElementById('capaList');
+
+            if (filteredData.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                            <polyline points="10 9 9 9 8 9"></polyline>
+                        </svg>
+                        <p>是正処置がありません</p>
+                        <p style="font-size: 0.8em;">「新規是正処置を起票」をクリックして開始</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listContainer.innerHTML = filteredData.map(capa => `
+                <div class="capa-item priority-${capa.priority} ${currentCapaId === capa.id ? 'selected' : ''}"
+                     onclick="selectCAPA('${capa.id}')">
+                    <div class="capa-item-header">
+                        <span class="capa-number">${capa.number}</span>
+                        <span class="capa-status status-${capa.status}">${getStatusLabel(capa.status)}</span>
+                    </div>
+                    <div class="capa-title">${capa.ncDescription || '(未入力)'}</div>
+                    <div class="capa-date">発生日: ${capa.occurrenceDate || '-'}</div>
+                </div>
+            `).join('');
+        }
+
+        // Get status label
+        function getStatusLabel(status) {
+            const labels = {
+                draft: '起票済み',
+                investigation: '調査中',
+                action: '処置実施中',
+                verification: '有効性検証中',
+                completed: '完了',
+                closed: 'クローズ'
+            };
+            return labels[status] || status;
+        }
+
+        // Select CAPA
+        function selectCAPA(id) {
+            currentCapaId = id;
+            const capa = capaData.find(c => c.id === id);
+
+            if (!capa) return;
+
+            document.getElementById('noSelectionState').style.display = 'none';
+            document.getElementById('detailContent').style.display = 'block';
+            document.getElementById('detailTitle').textContent = capa.number;
+
+            // Basic info
+            document.getElementById('capaNumber').value = capa.number;
+            document.getElementById('capaStatus').value = capa.status;
+            document.getElementById('occurrenceDate').value = capa.occurrenceDate;
+            document.getElementById('reporter').value = capa.reporter;
+            document.getElementById('priority').value = capa.priority;
+            document.getElementById('ncType').value = capa.ncType;
+            document.getElementById('affectedProduct').value = capa.affectedProduct;
+            document.getElementById('ncDescription').value = capa.ncDescription;
+            document.getElementById('immediateAction').value = capa.immediateAction;
+
+            // Analysis
+            document.getElementById('why1').value = capa.why1;
+            document.getElementById('why2').value = capa.why2;
+            document.getElementById('why3').value = capa.why3;
+            document.getElementById('why4').value = capa.why4;
+            document.getElementById('why5').value = capa.why5;
+            document.getElementById('rootCause').value = capa.rootCause;
+            document.getElementById('actionRequired').value = capa.actionRequired;
+            document.getElementById('noActionReason').value = capa.noActionReason;
+
+            // Actions
+            renderActions(capa.actions);
+            document.getElementById('targetCompletionDate').value = capa.targetCompletionDate;
+            document.getElementById('actionResults').value = capa.actionResults;
+
+            // Verification
+            document.getElementById('verificationMethod').value = capa.verificationMethod;
+            document.getElementById('check1').checked = capa.checklist[0];
+            document.getElementById('check2').checked = capa.checklist[1];
+            document.getElementById('check3').checked = capa.checklist[2];
+            document.getElementById('check4').checked = capa.checklist[3];
+            document.getElementById('check5').checked = capa.checklist[4];
+            document.getElementById('verificationResult').value = capa.verificationResult;
+            document.getElementById('verifier').value = capa.verifier;
+            document.getElementById('verificationDate').value = capa.verificationDate;
+            document.getElementById('verificationComment').value = capa.verificationComment;
+
+            // History
+            renderHistory(capa.history);
+
+            renderCapaList();
+        }
+
+        // Render actions
+        function renderActions(actions) {
+            const container = document.getElementById('actionsList');
+            actionCounter = actions.length;
+
+            if (actions.length === 0) {
+                container.innerHTML = '<p style="color: #888; font-size: 0.9em;">処置項目がありません</p>';
+                return;
+            }
+
+            container.innerHTML = actions.map((action, index) => `
+                <div class="action-item">
+                    <div class="action-item-header">
+                        <span class="action-item-title">処置項目 ${index + 1}</span>
+                        <button class="btn btn-danger" style="padding: 5px 10px; font-size: 0.8em;"
+                                onclick="removeActionItem(${index})">削除</button>
+                    </div>
+                    <div class="form-group">
+                        <label>処置内容</label>
+                        <textarea id="action-desc-${index}" rows="2" onchange="updateAction(${index})">${action.description || ''}</textarea>
+                    </div>
+                    <div class="action-grid">
+                        <div class="form-group">
+                            <label>責任者</label>
+                            <input type="text" id="action-owner-${index}" value="${action.owner || ''}" onchange="updateAction(${index})">
+                        </div>
+                        <div class="form-group">
+                            <label>期限</label>
+                            <input type="date" id="action-due-${index}" value="${action.dueDate || ''}" onchange="updateAction(${index})">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>ステータス</label>
+                        <select id="action-status-${index}" onchange="updateAction(${index})">
+                            <option value="pending" ${action.status === 'pending' ? 'selected' : ''}>未着手</option>
+                            <option value="inprogress" ${action.status === 'inprogress' ? 'selected' : ''}>進行中</option>
+                            <option value="completed" ${action.status === 'completed' ? 'selected' : ''}>完了</option>
+                        </select>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Add action item
+        function addActionItem() {
+            const capa = capaData.find(c => c.id === currentCapaId);
+            if (!capa) return;
+
+            capa.actions.push({
+                description: '',
+                owner: '',
+                dueDate: '',
+                status: 'pending'
+            });
+
+            addHistory('処置項目を追加');
+            saveData();
+            renderActions(capa.actions);
+        }
+
+        // Remove action item
+        function removeActionItem(index) {
+            const capa = capaData.find(c => c.id === currentCapaId);
+            if (!capa) return;
+
+            capa.actions.splice(index, 1);
+            addHistory('処置項目を削除');
+            saveData();
+            renderActions(capa.actions);
+        }
+
+        // Update action
+        function updateAction(index) {
+            const capa = capaData.find(c => c.id === currentCapaId);
+            if (!capa) return;
+
+            capa.actions[index] = {
+                description: document.getElementById(`action-desc-${index}`).value,
+                owner: document.getElementById(`action-owner-${index}`).value,
+                dueDate: document.getElementById(`action-due-${index}`).value,
+                status: document.getElementById(`action-status-${index}`).value
+            };
+
+            saveData();
+        }
+
+        // Render history
+        function renderHistory(history) {
+            const container = document.getElementById('historyTimeline');
+
+            if (!history || history.length === 0) {
+                container.innerHTML = '<p style="color: #888;">履歴がありません</p>';
+                return;
+            }
+
+            // Sort by date (newest first)
+            const sortedHistory = [...history].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            container.innerHTML = sortedHistory.map(item => `
+                <div class="timeline-item">
+                    <div class="timeline-date">${formatDate(item.date)}</div>
+                    <div class="timeline-content">${item.action} (${item.user})</div>
+                </div>
+            `).join('');
+        }
+
+        // Format date
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleString('ja-JP', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // Add history entry
+        function addHistory(action) {
+            const capa = capaData.find(c => c.id === currentCapaId);
+            if (!capa) return;
+
+            capa.history.push({
+                date: new Date().toISOString(),
+                action: action,
+                user: document.getElementById('reporter').value || 'ユーザー'
+            });
+        }
+
+        // Save CAPA
+        function saveCAPA() {
+            const capa = capaData.find(c => c.id === currentCapaId);
+            if (!capa) return;
+
+            const oldStatus = capa.status;
+
+            // Basic info
+            capa.status = document.getElementById('capaStatus').value;
+            capa.occurrenceDate = document.getElementById('occurrenceDate').value;
+            capa.reporter = document.getElementById('reporter').value;
+            capa.priority = document.getElementById('priority').value;
+            capa.ncType = document.getElementById('ncType').value;
+            capa.affectedProduct = document.getElementById('affectedProduct').value;
+            capa.ncDescription = document.getElementById('ncDescription').value;
+            capa.immediateAction = document.getElementById('immediateAction').value;
+
+            // Analysis
+            capa.why1 = document.getElementById('why1').value;
+            capa.why2 = document.getElementById('why2').value;
+            capa.why3 = document.getElementById('why3').value;
+            capa.why4 = document.getElementById('why4').value;
+            capa.why5 = document.getElementById('why5').value;
+            capa.rootCause = document.getElementById('rootCause').value;
+            capa.actionRequired = document.getElementById('actionRequired').value;
+            capa.noActionReason = document.getElementById('noActionReason').value;
+
+            // Actions
+            capa.targetCompletionDate = document.getElementById('targetCompletionDate').value;
+            capa.actionResults = document.getElementById('actionResults').value;
+
+            // Verification
+            capa.verificationMethod = document.getElementById('verificationMethod').value;
+            capa.checklist = [
+                document.getElementById('check1').checked,
+                document.getElementById('check2').checked,
+                document.getElementById('check3').checked,
+                document.getElementById('check4').checked,
+                document.getElementById('check5').checked
+            ];
+            capa.verificationResult = document.getElementById('verificationResult').value;
+            capa.verifier = document.getElementById('verifier').value;
+            capa.verificationDate = document.getElementById('verificationDate').value;
+            capa.verificationComment = document.getElementById('verificationComment').value;
+
+            capa.updatedAt = new Date().toISOString();
+
+            // Add status change to history if changed
+            if (oldStatus !== capa.status) {
+                addHistory(`ステータスを「${getStatusLabel(oldStatus)}」から「${getStatusLabel(capa.status)}」に変更`);
+            }
+
+            addHistory('内容を更新');
+            saveData();
+            renderCapaList();
+            updateStatistics();
+
+            alert('保存しました');
+        }
+
+        // Close CAPA
+        function closeCAPA() {
+            const capa = capaData.find(c => c.id === currentCapaId);
+            if (!capa) return;
+
+            // Validate verification is complete
+            if (!capa.verificationResult) {
+                alert('有効性検証の結果を選択してください');
+                return;
+            }
+
+            if (capa.verificationResult !== 'effective') {
+                if (!confirm('有効性検証が「有効」ではありませんが、クローズしてもよろしいですか？')) {
+                    return;
+                }
+            }
+
+            capa.status = 'closed';
+            capa.updatedAt = new Date().toISOString();
+            addHistory('CAPAをクローズ');
+            saveData();
+            renderCapaList();
+            updateStatistics();
+            selectCAPA(capa.id);
+
+            alert('CAPAをクローズしました');
+        }
+
+        // Delete CAPA
+        function deleteCAPA() {
+            document.getElementById('deleteModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('deleteModal').classList.remove('active');
+        }
+
+        function confirmDelete() {
+            capaData = capaData.filter(c => c.id !== currentCapaId);
+            saveData();
+            currentCapaId = null;
+
+            document.getElementById('noSelectionState').style.display = 'block';
+            document.getElementById('detailContent').style.display = 'none';
+
+            renderCapaList();
+            updateStatistics();
+            closeModal();
+        }
+
+        // Print CAPA
+        function printCAPA() {
+            window.print();
+        }
+
+        // Update statistics
+        function updateStatistics() {
+            const total = capaData.length;
+            const open = capaData.filter(c => !['completed', 'closed'].includes(c.status)).length;
+            const closed = capaData.filter(c => c.status === 'closed').length;
+
+            // Count overdue
+            const today = new Date().toISOString().split('T')[0];
+            const overdue = capaData.filter(c => {
+                if (['completed', 'closed'].includes(c.status)) return false;
+                return c.targetCompletionDate && c.targetCompletionDate < today;
+            }).length;
+
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statOpen').textContent = open;
+            document.getElementById('statOverdue').textContent = overdue;
+            document.getElementById('statClosed').textContent = closed;
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('capaData', JSON.stringify(capaData));
+        }
+
+        // Export data (for backup)
+        function exportData() {
+            const dataStr = JSON.stringify(capaData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `capa-export-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Import data
+        function importData(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (Array.isArray(imported)) {
+                        capaData = imported;
+                        saveData();
+                        renderCapaList();
+                        updateStatistics();
+                        alert('インポートが完了しました');
+                    }
+                } catch (error) {
+                    alert('インポートに失敗しました');
+                }
+            };
+            reader.readAsText(file);
+        }
+    </script>
+</body>
+</html>
