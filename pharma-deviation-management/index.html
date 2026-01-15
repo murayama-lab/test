@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>逸脱管理システム - cGMP準拠</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- ログイン画面 -->
+        <div id="login-screen" class="screen active">
+            <div class="login-container">
+                <div class="login-header">
+                    <h1>逸脱管理システム</h1>
+                    <p class="subtitle">cGMP準拠 医薬品製造品質管理</p>
+                </div>
+                <form id="login-form" class="login-form">
+                    <div class="form-group">
+                        <label for="login-user">ユーザーID</label>
+                        <input type="text" id="login-user" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">パスワード</label>
+                        <input type="password" id="login-password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">ログイン</button>
+                </form>
+                <div class="demo-info">
+                    <p>デモ用アカウント:</p>
+                    <ul>
+                        <li>operator / pass123 (製造担当者)</li>
+                        <li>supervisor / pass123 (製造責任者)</li>
+                        <li>qa_manager / pass123 (QA責任者)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- メイン画面 -->
+        <div id="main-screen" class="screen">
+            <!-- ヘッダー -->
+            <header class="header">
+                <div class="header-left">
+                    <h1>逸脱管理システム</h1>
+                    <span class="cgmp-badge">cGMP準拠</span>
+                </div>
+                <div class="header-right">
+                    <span id="current-user" class="user-info"></span>
+                    <span id="current-time" class="time-info"></span>
+                    <button id="logout-btn" class="btn btn-outline">ログアウト</button>
+                </div>
+            </header>
+
+            <!-- ナビゲーション -->
+            <nav class="nav-tabs">
+                <button class="nav-tab active" data-tab="dashboard">ダッシュボード</button>
+                <button class="nav-tab" data-tab="deviations">逸脱一覧</button>
+                <button class="nav-tab" data-tab="new-deviation">逸脱登録</button>
+                <button class="nav-tab" data-tab="pending-approval">承認待ち</button>
+                <button class="nav-tab" data-tab="audit-trail">監査証跡</button>
+                <button class="nav-tab" data-tab="reports">レポート</button>
+            </nav>
+
+            <!-- コンテンツエリア -->
+            <main class="main-content">
+                <!-- ダッシュボード -->
+                <section id="dashboard" class="tab-content active">
+                    <h2>ダッシュボード</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card stat-total">
+                            <div class="stat-icon">📋</div>
+                            <div class="stat-value" id="stat-total">0</div>
+                            <div class="stat-label">総逸脱件数</div>
+                        </div>
+                        <div class="stat-card stat-open">
+                            <div class="stat-icon">🔓</div>
+                            <div class="stat-value" id="stat-open">0</div>
+                            <div class="stat-label">対応中</div>
+                        </div>
+                        <div class="stat-card stat-pending">
+                            <div class="stat-icon">⏳</div>
+                            <div class="stat-value" id="stat-pending">0</div>
+                            <div class="stat-label">承認待ち</div>
+                        </div>
+                        <div class="stat-card stat-closed">
+                            <div class="stat-icon">✅</div>
+                            <div class="stat-value" id="stat-closed">0</div>
+                            <div class="stat-label">完了</div>
+                        </div>
+                        <div class="stat-card stat-critical">
+                            <div class="stat-icon">🚨</div>
+                            <div class="stat-value" id="stat-critical">0</div>
+                            <div class="stat-label">重大逸脱</div>
+                        </div>
+                        <div class="stat-card stat-overdue">
+                            <div class="stat-icon">⚠️</div>
+                            <div class="stat-value" id="stat-overdue">0</div>
+                            <div class="stat-label">期限超過</div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <div class="dashboard-section">
+                            <h3>最近の逸脱</h3>
+                            <div id="recent-deviations" class="recent-list"></div>
+                        </div>
+                        <div class="dashboard-section">
+                            <h3>逸脱分類別集計</h3>
+                            <div id="category-chart" class="chart-container"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 逸脱一覧 -->
+                <section id="deviations" class="tab-content">
+                    <h2>逸脱一覧</h2>
+                    <div class="filter-bar">
+                        <input type="text" id="search-deviation" placeholder="逸脱番号、内容で検索..." class="search-input">
+                        <select id="filter-status" class="filter-select">
+                            <option value="">全てのステータス</option>
+                            <option value="draft">下書き</option>
+                            <option value="submitted">提出済み</option>
+                            <option value="investigating">調査中</option>
+                            <option value="capa_planning">CAPA計画中</option>
+                            <option value="capa_implementing">CAPA実施中</option>
+                            <option value="pending_approval">承認待ち</option>
+                            <option value="closed">完了</option>
+                        </select>
+                        <select id="filter-severity" class="filter-select">
+                            <option value="">全ての重大度</option>
+                            <option value="critical">重大</option>
+                            <option value="major">中程度</option>
+                            <option value="minor">軽微</option>
+                        </select>
+                    </div>
+                    <div id="deviation-list" class="deviation-table-container"></div>
+                </section>
+
+                <!-- 逸脱登録 -->
+                <section id="new-deviation" class="tab-content">
+                    <h2>逸脱登録</h2>
+                    <form id="deviation-form" class="deviation-form">
+                        <div class="form-section">
+                            <h3>基本情報</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="dev-number">逸脱番号</label>
+                                    <input type="text" id="dev-number" readonly class="readonly-field">
+                                </div>
+                                <div class="form-group">
+                                    <label for="dev-date">発生日時 *</label>
+                                    <input type="datetime-local" id="dev-date" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="dev-location">発生場所 *</label>
+                                    <select id="dev-location" required>
+                                        <option value="">選択してください</option>
+                                        <option value="製造エリアA">製造エリアA</option>
+                                        <option value="製造エリアB">製造エリアB</option>
+                                        <option value="包装エリア">包装エリア</option>
+                                        <option value="品質試験室">品質試験室</option>
+                                        <option value="原材料倉庫">原材料倉庫</option>
+                                        <option value="製品倉庫">製品倉庫</option>
+                                        <option value="その他">その他</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="dev-product">関連製品</label>
+                                    <input type="text" id="dev-product" placeholder="製品名またはロット番号">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h3>逸脱分類</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="dev-category">逸脱カテゴリ *</label>
+                                    <select id="dev-category" required>
+                                        <option value="">選択してください</option>
+                                        <option value="手順逸脱">手順逸脱</option>
+                                        <option value="規格逸脱">規格逸脱</option>
+                                        <option value="設備故障">設備故障</option>
+                                        <option value="環境逸脱">環境逸脱</option>
+                                        <option value="文書逸脱">文書逸脱</option>
+                                        <option value="原材料逸脱">原材料逸脱</option>
+                                        <option value="その他">その他</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="dev-severity">重大度 *</label>
+                                    <select id="dev-severity" required>
+                                        <option value="">選択してください</option>
+                                        <option value="critical">重大（製品品質・患者安全に直接影響）</option>
+                                        <option value="major">中程度（品質システムに影響）</option>
+                                        <option value="minor">軽微（軽微な手順違反）</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h3>逸脱内容</h3>
+                            <div class="form-group">
+                                <label for="dev-title">逸脱タイトル *</label>
+                                <input type="text" id="dev-title" required placeholder="簡潔に逸脱内容を記載">
+                            </div>
+                            <div class="form-group">
+                                <label for="dev-description">逸脱詳細 *</label>
+                                <textarea id="dev-description" rows="5" required placeholder="発生した逸脱の詳細を記載してください。&#10;・何が起きたか&#10;・いつ発見されたか&#10;・誰が発見したか&#10;・発見時の状況"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="dev-immediate-action">応急処置</label>
+                                <textarea id="dev-immediate-action" rows="3" placeholder="直ちに実施した応急処置があれば記載"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h3>影響評価</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="dev-product-impact">製品への影響 *</label>
+                                    <select id="dev-product-impact" required>
+                                        <option value="">選択してください</option>
+                                        <option value="none">影響なし</option>
+                                        <option value="potential">潜在的影響あり</option>
+                                        <option value="confirmed">影響確認済み</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="dev-batch-impact">影響ロット</label>
+                                    <input type="text" id="dev-batch-impact" placeholder="影響を受けるロット番号">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="dev-risk-assessment">リスク評価</label>
+                                <textarea id="dev-risk-assessment" rows="3" placeholder="品質、安全性、有効性へのリスク評価"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" id="save-draft-btn" class="btn btn-outline">下書き保存</button>
+                            <button type="submit" class="btn btn-primary">提出</button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- 承認待ち -->
+                <section id="pending-approval" class="tab-content">
+                    <h2>承認待ち一覧</h2>
+                    <div id="pending-list" class="pending-approval-container"></div>
+                </section>
+
+                <!-- 監査証跡 -->
+                <section id="audit-trail" class="tab-content">
+                    <h2>監査証跡 (Audit Trail)</h2>
+                    <p class="section-description">21 CFR Part 11準拠 - すべての操作履歴を記録</p>
+                    <div class="filter-bar">
+                        <input type="text" id="search-audit" placeholder="検索..." class="search-input">
+                        <input type="date" id="audit-date-from" class="date-input">
+                        <span>〜</span>
+                        <input type="date" id="audit-date-to" class="date-input">
+                        <button id="export-audit-btn" class="btn btn-outline">エクスポート</button>
+                    </div>
+                    <div id="audit-log" class="audit-log-container"></div>
+                </section>
+
+                <!-- レポート -->
+                <section id="reports" class="tab-content">
+                    <h2>レポート</h2>
+                    <div class="report-options">
+                        <div class="report-card" data-report="monthly">
+                            <div class="report-icon">📊</div>
+                            <h3>月次逸脱レポート</h3>
+                            <p>月ごとの逸脱発生状況と傾向分析</p>
+                            <button class="btn btn-primary generate-report-btn">生成</button>
+                        </div>
+                        <div class="report-card" data-report="capa">
+                            <div class="report-icon">🔧</div>
+                            <h3>CAPAステータスレポート</h3>
+                            <p>是正・予防措置の実施状況</p>
+                            <button class="btn btn-primary generate-report-btn">生成</button>
+                        </div>
+                        <div class="report-card" data-report="trend">
+                            <div class="report-icon">📈</div>
+                            <h3>傾向分析レポート</h3>
+                            <p>逸脱の傾向と根本原因分析</p>
+                            <button class="btn btn-primary generate-report-btn">生成</button>
+                        </div>
+                        <div class="report-card" data-report="audit">
+                            <div class="report-icon">📝</div>
+                            <h3>監査用レポート</h3>
+                            <p>規制当局監査用の包括的レポート</p>
+                            <button class="btn btn-primary generate-report-btn">生成</button>
+                        </div>
+                    </div>
+                    <div id="report-output" class="report-output-container"></div>
+                </section>
+            </main>
+        </div>
+
+        <!-- 逸脱詳細モーダル -->
+        <div id="deviation-modal" class="modal">
+            <div class="modal-content modal-large">
+                <div class="modal-header">
+                    <h2 id="modal-title">逸脱詳細</h2>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <div id="modal-body" class="modal-body"></div>
+            </div>
+        </div>
+
+        <!-- 電子署名モーダル -->
+        <div id="signature-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>電子署名</h2>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p class="signature-notice">21 CFR Part 11準拠電子署名</p>
+                    <p id="signature-action-text"></p>
+                    <form id="signature-form">
+                        <div class="form-group">
+                            <label for="sig-user">ユーザーID</label>
+                            <input type="text" id="sig-user" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="sig-password">パスワード</label>
+                            <input type="password" id="sig-password" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="sig-reason">署名理由</label>
+                            <select id="sig-reason" required>
+                                <option value="approved">承認</option>
+                                <option value="rejected">却下</option>
+                                <option value="reviewed">レビュー完了</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="sig-comment">コメント</label>
+                            <textarea id="sig-comment" rows="2"></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-outline modal-cancel">キャンセル</button>
+                            <button type="submit" class="btn btn-primary">署名して確定</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- CAPA入力モーダル -->
+        <div id="capa-modal" class="modal">
+            <div class="modal-content modal-large">
+                <div class="modal-header">
+                    <h2>CAPA（是正措置・予防措置）</h2>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="capa-form">
+                        <input type="hidden" id="capa-deviation-id">
+                        <div class="form-section">
+                            <h3>根本原因分析</h3>
+                            <div class="form-group">
+                                <label for="root-cause">根本原因 *</label>
+                                <textarea id="root-cause" rows="4" required placeholder="5 Why分析、フィッシュボーン図などを用いた根本原因"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="root-cause-category">原因カテゴリ *</label>
+                                <select id="root-cause-category" required>
+                                    <option value="">選択してください</option>
+                                    <option value="human_error">人的エラー</option>
+                                    <option value="equipment">設備・機器</option>
+                                    <option value="material">原材料</option>
+                                    <option value="method">方法・手順</option>
+                                    <option value="environment">環境</option>
+                                    <option value="measurement">測定</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h3>是正措置 (Corrective Action)</h3>
+                            <div class="form-group">
+                                <label for="corrective-action">是正措置内容 *</label>
+                                <textarea id="corrective-action" rows="3" required placeholder="発生した問題を是正するための措置"></textarea>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="ca-responsible">担当者 *</label>
+                                    <input type="text" id="ca-responsible" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="ca-due-date">完了期限 *</label>
+                                    <input type="date" id="ca-due-date" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h3>予防措置 (Preventive Action)</h3>
+                            <div class="form-group">
+                                <label for="preventive-action">予防措置内容 *</label>
+                                <textarea id="preventive-action" rows="3" required placeholder="再発防止のための措置"></textarea>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="pa-responsible">担当者 *</label>
+                                    <input type="text" id="pa-responsible" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="pa-due-date">完了期限 *</label>
+                                    <input type="date" id="pa-due-date" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h3>有効性評価</h3>
+                            <div class="form-group">
+                                <label for="effectiveness-criteria">有効性評価基準</label>
+                                <textarea id="effectiveness-criteria" rows="2" placeholder="CAPAの有効性を評価するための基準"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="effectiveness-date">有効性評価実施予定日</label>
+                                <input type="date" id="effectiveness-date">
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-outline modal-cancel">キャンセル</button>
+                            <button type="submit" class="btn btn-primary">CAPA計画を保存</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
