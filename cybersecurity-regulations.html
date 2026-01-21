@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>サイバーセキュリティ規制要件一覧 | Cybersecurity Regulations Overview</title>
+    <style>
+        :root {
+            --primary: #1a365d;
+            --primary-light: #2c5282;
+            --secondary: #2d3748;
+            --accent-jp: #c53030;
+            --accent-us: #2b6cb0;
+            --accent-eu: #2f855a;
+            --accent-cn: #d69e2e;
+            --bg-light: #f7fafc;
+            --bg-card: #ffffff;
+            --text-primary: #1a202c;
+            --text-secondary: #4a5568;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+            background: var(--bg-light);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 2rem 1rem;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-lg);
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        header p {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+
+        .lang-toggle {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .lang-btn {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .lang-btn:hover, .lang-btn.active {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            background: var(--bg-card);
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border: 2px solid var(--border);
+            background: var(--bg-card);
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary);
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .filter-btn[data-region="jp"].active { background: var(--accent-jp); border-color: var(--accent-jp); }
+        .filter-btn[data-region="us"].active { background: var(--accent-us); border-color: var(--accent-us); }
+        .filter-btn[data-region="eu"].active { background: var(--accent-eu); border-color: var(--accent-eu); }
+        .filter-btn[data-region="cn"].active { background: var(--accent-cn); border-color: var(--accent-cn); }
+
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            padding: 0.6rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-box:focus {
+            border-color: var(--primary);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--primary);
+        }
+
+        .stat-card[data-region="jp"] { border-color: var(--accent-jp); }
+        .stat-card[data-region="us"] { border-color: var(--accent-us); }
+        .stat-card[data-region="eu"] { border-color: var(--accent-eu); }
+        .stat-card[data-region="cn"] { border-color: var(--accent-cn); }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-card[data-region="jp"] .stat-number { color: var(--accent-jp); }
+        .stat-card[data-region="us"] .stat-number { color: var(--accent-us); }
+        .stat-card[data-region="eu"] .stat-number { color: var(--accent-eu); }
+        .stat-card[data-region="cn"] .stat-number { color: var(--accent-cn); }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .timeline {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .timeline h2 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .timeline-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+
+        .timeline-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: var(--bg-light);
+            border-radius: 6px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .timeline-item[data-region="jp"] { border-color: var(--accent-jp); }
+        .timeline-item[data-region="us"] { border-color: var(--accent-us); }
+        .timeline-item[data-region="eu"] { border-color: var(--accent-eu); }
+        .timeline-item[data-region="cn"] { border-color: var(--accent-cn); }
+
+        .timeline-date {
+            font-weight: 600;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            color: var(--text-secondary);
+            min-width: 80px;
+        }
+
+        .timeline-content {
+            font-size: 0.9rem;
+        }
+
+        .region-badge {
+            display: inline-block;
+            padding: 0.15rem 0.4rem;
+            border-radius: 3px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: white;
+            margin-left: 0.5rem;
+        }
+
+        .region-badge.jp { background: var(--accent-jp); }
+        .region-badge.us { background: var(--accent-us); }
+        .region-badge.eu { background: var(--accent-eu); }
+        .region-badge.cn { background: var(--accent-cn); }
+
+        .regulations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .region-section {
+            background: var(--bg-card);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .region-header {
+            padding: 1rem 1.25rem;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .region-header.jp { background: linear-gradient(135deg, var(--accent-jp), #9b2c2c); }
+        .region-header.us { background: linear-gradient(135deg, var(--accent-us), #2c5282); }
+        .region-header.eu { background: linear-gradient(135deg, var(--accent-eu), #276749); }
+        .region-header.cn { background: linear-gradient(135deg, var(--accent-cn), #b7791f); }
+
+        .region-flag {
+            font-size: 1.5rem;
+        }
+
+        .region-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .regulation-list {
+            padding: 1rem;
+        }
+
+        .regulation-item {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        .regulation-item:hover {
+            box-shadow: var(--shadow);
+        }
+
+        .regulation-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .regulation-header {
+            padding: 0.75rem 1rem;
+            background: var(--bg-light);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .regulation-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--primary);
+        }
+
+        .regulation-status {
+            font-size: 0.75rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .status-active {
+            background: #c6f6d5;
+            color: #276749;
+        }
+
+        .status-upcoming {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-draft {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .regulation-details {
+            padding: 1rem;
+            display: none;
+            border-top: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+
+        .regulation-item.expanded .regulation-details {
+            display: block;
+        }
+
+        .detail-row {
+            margin-bottom: 0.75rem;
+        }
+
+        .detail-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.25rem;
+        }
+
+        .detail-value {
+            color: var(--text-primary);
+        }
+
+        .detail-value ul {
+            margin-left: 1.25rem;
+            margin-top: 0.25rem;
+        }
+
+        .detail-value li {
+            margin-bottom: 0.25rem;
+        }
+
+        .chevron {
+            transition: transform 0.2s;
+            color: var(--text-secondary);
+        }
+
+        .regulation-item.expanded .chevron {
+            transform: rotate(180deg);
+        }
+
+        .external-link {
+            color: var(--primary-light);
+            text-decoration: none;
+            font-size: 0.85rem;
+        }
+
+        .external-link:hover {
+            text-decoration: underline;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        footer a {
+            color: var(--primary);
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.4rem;
+            }
+
+            .lang-toggle {
+                position: static;
+                justify-content: center;
+                margin-top: 1rem;
+            }
+
+            .regulations-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+        }
+
+        .last-updated {
+            font-size: 0.8rem;
+            opacity: 0.8;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="lang-toggle">
+            <button class="lang-btn active" data-lang="ja">日本語</button>
+            <button class="lang-btn" data-lang="en">English</button>
+        </div>
+        <h1 data-ja="サイバーセキュリティ規制要件一覧" data-en="Cybersecurity Regulations Overview">サイバーセキュリティ規制要件一覧</h1>
+        <p data-ja="日本・米国・欧州・中国の最新規制情報" data-en="Latest Regulatory Information: Japan, USA, EU, China">日本・米国・欧州・中国の最新規制情報</p>
+        <div class="last-updated" data-ja="最終更新: 2026年1月" data-en="Last Updated: January 2026">最終更新: 2026年1月</div>
+    </header>
+
+    <div class="container">
+        <div class="controls">
+            <div class="filter-group">
+                <button class="filter-btn active" data-region="all" data-ja="すべて" data-en="All">すべて</button>
+                <button class="filter-btn" data-region="jp">🇯🇵 <span data-ja="日本" data-en="Japan">日本</span></button>
+                <button class="filter-btn" data-region="us">🇺🇸 <span data-ja="米国" data-en="USA">米国</span></button>
+                <button class="filter-btn" data-region="eu">🇪🇺 <span data-ja="欧州" data-en="EU">欧州</span></button>
+                <button class="filter-btn" data-region="cn">🇨🇳 <span data-ja="中国" data-en="China">中国</span></button>
+            </div>
+            <input type="text" class="search-box" id="searchBox" data-placeholder-ja="規制名・キーワードで検索..." data-placeholder-en="Search regulations..." placeholder="規制名・キーワードで検索...">
+        </div>
+
+        <div class="stats">
+            <div class="stat-card" data-region="jp">
+                <div class="stat-number" id="stat-jp">4</div>
+                <div class="stat-label" data-ja="日本の規制" data-en="Japan Regulations">日本の規制</div>
+            </div>
+            <div class="stat-card" data-region="us">
+                <div class="stat-number" id="stat-us">5</div>
+                <div class="stat-label" data-ja="米国の規制" data-en="US Regulations">米国の規制</div>
+            </div>
+            <div class="stat-card" data-region="eu">
+                <div class="stat-number" id="stat-eu">5</div>
+                <div class="stat-label" data-ja="欧州の規制" data-en="EU Regulations">欧州の規制</div>
+            </div>
+            <div class="stat-card" data-region="cn">
+                <div class="stat-number" id="stat-cn">4</div>
+                <div class="stat-label" data-ja="中国の規制" data-en="China Regulations">中国の規制</div>
+            </div>
+        </div>
+
+        <div class="timeline">
+            <h2>📅 <span data-ja="主要な施行スケジュール" data-en="Key Implementation Timeline">主要な施行スケジュール</span></h2>
+            <div class="timeline-grid">
+                <div class="timeline-item" data-region="cn">
+                    <div class="timeline-date">2026/01</div>
+                    <div class="timeline-content" data-ja="中国サイバーセキュリティ法改正施行" data-en="China CSL Amendments Effective">中国サイバーセキュリティ法改正施行<span class="region-badge cn">CN</span></div>
+                </div>
+                <div class="timeline-item" data-region="us">
+                    <div class="timeline-date">2026/05</div>
+                    <div class="timeline-content" data-ja="CIRCIA インシデント報告義務開始" data-en="CIRCIA Incident Reporting Starts">CIRCIA インシデント報告義務開始<span class="region-badge us">US</span></div>
+                </div>
+                <div class="timeline-item" data-region="eu">
+                    <div class="timeline-date">2026/09</div>
+                    <div class="timeline-content" data-ja="CRA 脆弱性報告義務開始" data-en="CRA Vulnerability Reporting Starts">CRA 脆弱性報告義務開始<span class="region-badge eu">EU</span></div>
+                </div>
+                <div class="timeline-item" data-region="jp">
+                    <div class="timeline-date">2026/11</div>
+                    <div class="timeline-content" data-ja="能動的サイバー防御法 報告義務開始" data-en="ACDA Incident Reporting Starts">能動的サイバー防御法 報告義務開始<span class="region-badge jp">JP</span></div>
+                </div>
+                <div class="timeline-item" data-region="us">
+                    <div class="timeline-date">2026/11</div>
+                    <div class="timeline-content" data-ja="CMMC Level 2/3 評価要件開始" data-en="CMMC Level 2/3 Assessment Starts">CMMC Level 2/3 評価要件開始<span class="region-badge us">US</span></div>
+                </div>
+                <div class="timeline-item" data-region="eu">
+                    <div class="timeline-date">2027/12</div>
+                    <div class="timeline-content" data-ja="CRA 主要義務の適用開始" data-en="CRA Main Obligations Apply">CRA 主要義務の適用開始<span class="region-badge eu">EU</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="regulations-grid" id="regulationsGrid">
+            <!-- Japan Section -->
+            <div class="region-section" data-region="jp">
+                <div class="region-header jp">
+                    <span class="region-flag">🇯🇵</span>
+                    <span class="region-title" data-ja="日本" data-en="Japan">日本</span>
+                </div>
+                <div class="regulation-list">
+                    <div class="regulation-item" data-keywords="active cyber defense 能動的サイバー防御 acd acda">
+                        <div class="regulation-header">
+                            <div>
+                                <div class="regulation-name" data-ja="能動的サイバー防御法 (ACDA)" data-en="Active Cyber Defense Act (ACDA)">能動的サイバー防御法 (ACDA)</div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:0.5rem;">
+                                <span class="regulation-status status-upcoming" data-ja="2026年施行" data-en="Effective 2026">2026年施行</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                        </div>
+                        <div class="regulation-details">
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="概要" data-en="Overview">概要</div>
+                                <div class="detail-value" data-ja="2025年5月に成立。政府による能動的なサイバー防御を可能にする画期的な法律。" data-en="Passed in May 2025. Landmark legislation enabling government's proactive cyber defense measures.">2025年5月に成立。政府による能動的なサイバー防御を可能にする画期的な法律。</div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="主要な要件" data-en="Key Requirements">主要な要件</div>
+                                <div class="detail-value">
+                                    <ul>
+                                        <li data-ja="重要インフラ事業者のインシデント報告義務（2026年11月〜）" data-en="Incident reporting obligation for critical infrastructure operators (from Nov 2026)">重要インフラ事業者のインシデント報告義務（2026年11月〜）</li>
+                                        <li data-ja="官民連携による脅威情報共有" data-en="Public-private threat information sharing">官民連携による脅威情報共有</li>
+                                        <li data-ja="通信データの監視・分析" data-en="Communications data monitoring and analysis">通信データの監視・分析</li>
+                                        <li data-ja="攻撃元への対抗アクセス・無力化措置" data-en="Counter-access and neutralization of attack sources">攻撃元への対抗アクセス・無力化措置</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="対象組織" data-en="Affected Organizations">対象組織</div>
+                                <div class="detail-value" data-ja="重要インフラ事業者、政府機関" data-en="Critical infrastructure operators, Government agencies">重要インフラ事業者、政府機関</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="regulation-item" data-keywords="basic act cybersecurity サイバーセキュリティ基本法 nisc nco">
+                        <div class="regulation-header">
+                            <div>
+                                <div class="regulation-name" data-ja="サイバーセキュリティ基本法" data-en="Basic Act on Cybersecurity">サイバーセキュリティ基本法</div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:0.5rem;">
+                                <span class="regulation-status status-active" data-ja="施行中" data-en="In Effect">施行中</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                        </div>
+                        <div class="regulation-details">
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="概要" data-en="Overview">概要</div>
+                                <div class="detail-value" data-ja="2015年施行。日本のサイバーセキュリティに関する基本法。2025年7月に改正法施行。" data-en="Enacted in 2015. Japan's fundamental cybersecurity law. Revised version effective July 2025.">2015年施行。日本のサイバーセキュリティに関する基本法。2025年7月に改正法施行。</div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="2025年改正のポイント" data-en="2025 Amendment Highlights">2025年改正のポイント</div>
+                                <div class="detail-value">
+                                    <ul>
+                                        <li data-ja="情報システム供給者のセキュリティ支援努力義務" data-en="Security support obligation for IT system suppliers">情報システム供給者のセキュリティ支援努力義務</li>
+                                        <li data-ja="「セキュア・バイ・デザイン」「セキュア・バイ・デフォルト」の推進" data-en="Promotion of 'Secure by Design' and 'Secure by Default'">「セキュア・バイ・デザイン」「セキュア・バイ・デフォルト」の推進</li>
+                                        <li data-ja="国家サイバー統括室（NCO）の設立（2025年7月）" data-en="Establishment of National Cybersecurity Office (NCO) - July 2025">国家サイバー統括室（NCO）の設立（2025年7月）</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="regulation-item" data-keywords="appi personal information 個人情報保護法 ppc privacy">
+                        <div class="regulation-header">
+                            <div>
+                                <div class="regulation-name" data-ja="個人情報保護法 (APPI)" data-en="Act on Protection of Personal Information (APPI)">個人情報保護法 (APPI)</div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:0.5rem;">
+                                <span class="regulation-status status-active" data-ja="施行中" data-en="In Effect">施行中</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                        </div>
+                        <div class="regulation-details">
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="概要" data-en="Overview">概要</div>
+                                <div class="detail-value" data-ja="日本の主要なデータ保護法。3年ごとの見直しにより継続的に強化。2026年改正予定。" data-en="Japan's principal data protection law. Continuously strengthened through triennial reviews. 2026 revision planned.">日本の主要なデータ保護法。3年ごとの見直しにより継続的に強化。2026年改正予定。</div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="主要な要件" data-en="Key Requirements">主要な要件</div>
+                                <div class="detail-value">
+                                    <ul>
+                                        <li data-ja="データ漏洩時のPPCへの報告義務（権利侵害のおそれがある場合）" data-en="Mandatory breach reporting to PPC (when rights may be infringed)">データ漏洩時のPPCへの報告義務（権利侵害のおそれがある場合）</li>
+                                        <li data-ja="影響を受けた本人への通知義務" data-en="Notification obligation to affected individuals">影響を受けた本人への通知義務</li>
+                                        <li data-ja="適切な安全管理措置の確立" data-en="Establishment of appropriate safeguards">適切な安全管理措置の確立</li>
+                                        <li data-ja="海外での個人情報取扱いに関する規定" data-en="Regulations on overseas handling of personal information">海外での個人情報取扱いに関する規定</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="2026年改正の方向性" data-en="2026 Revision Direction">2026年改正の方向性</div>
+                                <div class="detail-value" data-ja="個人の権利保護の強化、監督・執行の実効性向上" data-en="Enhanced individual rights protection, improved regulatory effectiveness">個人の権利保護の強化、監督・執行の実効性向上</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="regulation-item" data-keywords="cybersecurity strategy 5year 戦略">
+                        <div class="regulation-header">
+                            <div>
+                                <div class="regulation-name" data-ja="サイバーセキュリティ戦略 (2025-2030)" data-en="Cybersecurity Strategy (2025-2030)">サイバーセキュリティ戦略 (2025-2030)</div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:0.5rem;">
+                                <span class="regulation-status status-active" data-ja="施行中" data-en="In Effect">施行中</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                        </div>
+                        <div class="regulation-details">
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="概要" data-en="Overview">概要</div>
+                                <div class="detail-value" data-ja="2025年12月に政府が採択した5年間のサイバーセキュリティ戦略。" data-en="Five-year cybersecurity strategy adopted by the government in December 2025.">2025年12月に政府が採択した5年間のサイバーセキュリティ戦略。</div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="主要なポイント" data-en="Key Points">主要なポイント</div>
+                                <div class="detail-value">
+                                    <ul>
+                                        <li data-ja="警察・防衛省・自衛隊の連携による重大攻撃の無力化体制" data-en="System for neutralizing critical attacks through police-MOD-SDF collaboration">警察・防衛省・自衛隊の連携による重大攻撃の無力化体制</li>
+                                        <li data-ja="中国・ロシア・北朝鮮関連のサイバー活動を「深刻な脅威」と明示" data-en="Cyber operations linked to China, Russia, North Korea identified as 'serious threats'">中国・ロシア・北朝鮮関連のサイバー活動を「深刻な脅威」と明示</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- USA Section -->
+            <div class="region-section" data-region="us">
+                <div class="region-header us">
+                    <span class="region-flag">🇺🇸</span>
+                    <span class="region-title" data-ja="米国" data-en="United States">米国</span>
+                </div>
+                <div class="regulation-list">
+                    <div class="regulation-item" data-keywords="cmmc dod defense contractor maturity model certification">
+                        <div class="regulation-header">
+                            <div>
+                                <div class="regulation-name">CMMC (Cybersecurity Maturity Model Certification)</div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:0.5rem;">
+                                <span class="regulation-status status-upcoming" data-ja="段階的施行中" data-en="Phased Implementation">段階的施行中</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                        </div>
+                        <div class="regulation-details">
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="概要" data-en="Overview">概要</div>
+                                <div class="detail-value" data-ja="国防総省（DoD）契約における新しいサイバーセキュリティ認証プログラム。2025年11月10日施行。" data-en="New cybersecurity certification program for DoD contracts. Effective November 10, 2025.">国防総省（DoD）契約における新しいサイバーセキュリティ認証プログラム。2025年11月10日施行。</div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="認証レベル" data-en="Certification Levels">認証レベル</div>
+                                <div class="detail-value">
+                                    <ul>
+                                        <li data-ja="Level 1 (基礎): 17のセキュリティ対策、FCI保護" data-en="Level 1 (Foundational): 17 security practices, FCI protection">Level 1 (基礎): 17のセキュリティ対策、FCI保護</li>
+                                        <li data-ja="Level 2 (上級): 110の対策、NIST SP 800-171準拠、CUI保護" data-en="Level 2 (Advanced): 110 practices, NIST SP 800-171 aligned, CUI protection">Level 2 (上級): 110の対策、NIST SP 800-171準拠、CUI保護</li>
+                                        <li data-ja="Level 3 (エキスパート): NIST SP 800-172追加要件、重要国家安全保障プログラム向け" data-en="Level 3 (Expert): NIST SP 800-172 requirements, for critical national security programs">Level 3 (エキスパート): NIST SP 800-172追加要件、重要国家安全保障プログラム向け</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="施行タイムライン" data-en="Implementation Timeline">施行タイムライン</div>
+                                <div class="detail-value">
+                                    <ul>
+                                        <li data-ja="2025/11〜2028/11: DoD裁量でCMMC条項を含める期間" data-en="Nov 2025 - Nov 2028: Discretionary period for CMMC clauses">2025/11〜2028/11: DoD裁量でCMMC条項を含める期間</li>
+                                        <li data-ja="2026/11: Level 2/3の評価要件が適用可能に" data-en="Nov 2026: Level 2/3 assessment requirements applicable">2026/11: Level 2/3の評価要件が適用可能に</li>
+                                        <li data-ja="2028/11以降: 全該当DoD契約でCMMC条項が必須化" data-en="From Nov 2028: CMMC clauses mandatory in all applicable DoD contracts">2028/11以降: 全該当DoD契約でCMMC条項が必須化</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="regulation-item" data-keywords="nist framework csf 800-171 800-172 cui">
+                        <div class="regulation-header">
+                            <div>
+                                <div class="regulation-name">NIST SP 800-171/172</div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:0.5rem;">
+                                <span class="regulation-status status-active" data-ja="改訂中" data-en="Under Revision">改訂中</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                        </div>
+                        <div class="regulation-details">
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="概要" data-en="Overview">概要</div>
+                                <div class="detail-value" data-ja="CUI（管理対象非機密情報）保護のためのセキュリティ要件。政府契約者に広く適用。" data-en="Security requirements for protecting CUI (Controlled Unclassified Information). Widely applicable to government contractors.">CUI（管理対象非機密情報）保護のためのセキュリティ要件。政府契約者に広く適用。</div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="最新動向" data-en="Latest Updates">最新動向</div>
+                                <div class="detail-value">
+                                    <ul>
+                                        <li data-ja="SP 800-172r3（Rev.3）最終ドラフト公開中" data-en="SP 800-172r3 (Rev.3) Final Public Draft released">SP 800-172r3（Rev.3）最終ドラフト公開中</li>
+                                        <li data-ja="14の新規管理策追加（アクセス制御、ネットワーク分離、資産管理、サプライチェーンセキュリティ等）" data-en="14 new controls added (access control, network segmentation, asset management, supply chain security, etc.)">14の新規管理策追加（アクセス制御、ネットワーク分離、資産管理、サプライチェーンセキュリティ等）</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="regulation-item" data-keywords="circia incident reporting cisa critical infrastructure">
+                        <div class="regulation-header">
+                            <div>
+                                <div class="regulation-name">CIRCIA <span data-ja="(インシデント報告規則)" data-en="(Incident Reporting)">(インシデント報告規則)</span></div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:0.5rem;">
+                                <span class="regulation-status status-upcoming" data-ja="2026年5月施行予定" data-en="Effective May 2026">2026年5月施行予定</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                        </div>
+                        <div class="regulation-details">
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="概要" data-en="Overview">概要</div>
+                                <div class="detail-value" data-ja="重要インフラ事業者に対するサイバーインシデント報告義務を定める規則。" data-en="Rules establishing cyber incident reporting obligations for critical infrastructure operators.">重要インフラ事業者に対するサイバーインシデント報告義務を定める規則。</div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="主要な要件" data-en="Key Requirements">主要な要件</div>
+                                <div class="detail-value">
+                                    <ul>
+                                        <li data-ja="重大サイバーインシデント: 認識から72時間以内にCISAへ報告" data-en="Substantial cyber incidents: Report to CISA within 72 hours of awareness">重大サイバーインシデント: 認識から72時間以内にCISAへ報告</li>
+                                        <li data-ja="ランサム支払い: 24時間以内に報告" data-en="Ransom payments: Report within 24 hours">ランサム支払い: 24時間以内に報告</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="regulation-item" data-keywords="cisa cpg performance goals critical infrastructure">
+                        <div class="regulation-header">
+                            <div>
+                                <div class="regulation-name">CISA CPG 2.0 <span data-ja="(サイバーセキュリティ目標)" data-en="(Cybersecurity Performance Goals)">(サイバーセキュリティ目標)</span></div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:0.5rem;">
+                                <span class="regulation-status status-active" data-ja="公開済" data-en="Published">公開済</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                        </div>
+                        <div class="regulation-details">
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="概要" data-en="Overview">概要</div>
+                                <div class="detail-value" data-ja="2025年12月公開。重要インフラ事業者向けの推奨サイバーセキュリティ対策集。" data-en="Released December 2025. Recommended cybersecurity practices for critical infrastructure owners and operators.">2025年12月公開。重要インフラ事業者向けの推奨サイバーセキュリティ対策集。</div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="主な特徴" data-en="Key Features">主な特徴</div>
+                                <div class="detail-value">
+                                    <ul>
+                                        <li data-ja="NIST CSF 2.0との整合性" data-en="Alignment with NIST CSF 2.0">NIST CSF 2.0との整合性</li>
+                                        <li data-ja="6つのコア機能に対応: 特定、保護、検知、対応、復旧、統治" data-en="Aligned with 6 core functions: Identify, Protect, Detect, Respond, Recover, Govern">6つのコア機能に対応: 特定、保護、検知、対応、復旧、統治</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="regulation-item" data-keywords="california sb446 breach notification state">
+                        <div class="regulation-header">
+                            <div>
+                                <div class="regulation-name">California SB 446 <span data-ja="(データ漏洩通知)" data-en="(Data Breach Notification)">(データ漏洩通知)</span></div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:0.5rem;">
+                                <span class="regulation-status status-active" data-ja="2026年1月施行" data-en="Effective Jan 2026">2026年1月施行</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                        </div>
+                        <div class="regulation-details">
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="概要" data-en="Overview">概要</div>
+                                <div class="detail-value" data-ja="カリフォルニア州のデータ漏洩通知要件を強化。2025年10月成立、2026年1月施行。" data-en="Enhanced data breach notification requirements for California. Enacted Oct 2025, effective Jan 2026.">カリフォルニア州のデータ漏洩通知要件を強化。2025年10月成立、2026年1月施行。</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EU Section -->
+            <div class="region-section" data-region="eu">
+                <div class="region-header eu">
+                    <span class="region-flag">🇪🇺</span>
+                    <span class="region-title" data-ja="欧州連合" data-en="European Union">欧州連合</span>
+                </div>
+                <div class="regulation-list">
+                    <div class="regulation-item" data-keywords="nis2 network information security directive critical entities">
+                        <div class="regulation-header">
+                            <div>
+                                <div class="regulation-name">NIS2 Directive</div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:0.5rem;">
+                                <span class="regulation-status status-active" data-ja="施行中（移行期間）" data-en="In Effect (Transition)">施行中（移行期間）</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                        </div>
+                        <div class="regulation-details">
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="概要" data-en="Overview">概要</div>
+                                <div class="detail-value" data-ja="EU全域のサイバーセキュリティ強化を目的とした指令。2024年10月18日が国内法化期限だったが、遅延している加盟国も多い。" data-en="Directive aimed at strengthening cybersecurity across the EU. Transposition deadline was Oct 18, 2024, but many member states are delayed.">EU全域のサイバーセキュリティ強化を目的とした指令。2024年10月18日が国内法化期限だったが、遅延している加盟国も多い。</div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="移行状況（2025年6月時点）" data-en="Transposition Status (as of June 2025)">移行状況（2025年6月時点）</div>
+                                <div class="detail-value">
+                                    <ul>
+                                        <li data-ja="完全移行済: 14加盟国" data-en="Fully transposed: 14 member states">完全移行済: 14加盟国</li>
+                                        <li data-ja="違反手続き中: 13加盟国（ドイツ、フランス、スペイン、ポーランド等）" data-en="Infringement proceedings: 13 member states (Germany, France, Spain, Poland, etc.)">違反手続き中: 13加盟国（ドイツ、フランス、スペイン、ポーランド等）</li>
+                                        <li data-ja="ドイツ、ポルトガル、オーストリアは最近国内法化完了" data-en="Germany, Portugal, Austria recently completed transposition">ドイツ、ポルトガル、オーストリアは最近国内法化完了</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="主要な要件" data-en="Key Requirements">主要な要件</div>
+                                <div class="detail-value">
+                                    <ul>
+                                        <li data-ja="強化されたガバナンス・インシデント対応" data-en="Enhanced governance and incident response">強化されたガバナンス・インシデント対応</li>
+                                        <li data-ja="サプライチェーンセキュリティ" data-en="Supply chain security">サプライチェーンセキュリティ</li>
+                                        <li data-ja="インシデント報告義務" data-en="Incident reporting obligations">インシデント報告義務</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="regulation-item" data-keywords="dora digital operational resilience act financial sector">
+                        <div class="regulation-header">
+                            <div>
+                                <div class="regulation-name">DORA (Digital Operational Resilience Act)</div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:0.5rem;">
+                                <span class="regulation-status status-active" data-ja="2025年1月施行" data-en="Effective Jan 2025">2025年1月施行</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                        </div>
+                        <div class="regulation-details">
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="概要" data-en="Overview">概要</div>
+                                <div class="detail-value" data-ja="金融セクターのデジタルオペレーショナルレジリエンスを確保するための規則。2025年1月17日から適用。" data-en="Regulation ensuring digital operational resilience for the financial sector. Applicable from January 17, 2025.">金融セクターのデジタルオペレーショナルレジリエンスを確保するための規則。2025年1月17日から適用。</div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="主要な要件" data-en="Key Requirements">主要な要件</div>
+                                <div class="detail-value">
+                                    <ul>
+                                        <li data-ja="ICTリスク管理フレームワーク" data-en="ICT risk management framework">ICTリスク管理フレームワーク</li>
+                                        <li data-ja="重大ICTインシデントの報告" data-en="Major ICT incident reporting">重大ICTインシデントの報告</li>
+                                        <li data-ja="ICT第三者リスク管理" data-en="ICT third-party risk management">ICT第三者リスク管理</li>
+                                        <li data-ja="デジタルオペレーショナルレジリエンステスト" data-en="Digital operational resilience testing">デジタルオペレーショナルレジリエンステスト</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="最新動向" data-en="Latest Updates">最新動向</div>
+                                <div class="detail-value">
+                                    <ul>
+                                        <li data-ja="2025/4/30: 情報登録簿の提出期限（ICT第三者サービスプロバイダー詳細）" data-en="Apr 30, 2025: Register of Information submission deadline">2025/4/30: 情報登録簿の提出期限（ICT第三者サービスプロバイダー詳細）</li>
+                                        <li data-ja="2025/11/18: 重要ICT第三者プロバイダー（CTPP）リスト公開" data-en="Nov 18, 2025: Critical ICT Third-Party Providers (CTPP) list published">2025/11/18: 重要ICT第三者プロバイダー（CTPP）リスト公開</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="regulation-item" data-keywords="cra cyber resilience act product security iot">
+                        <div class="regulation-header">
+                            <div>
+                                <div class="regulation-name">CRA (Cyber Resilience Act)</div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:0.5rem;">
+                                <span class="regulation-status status-upcoming" data-ja="2027年12月完全施行" data-en="Full Effect Dec 2027">2027年12月完全施行</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                        </div>
+                        <div class="regulation-details">
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="概要" data-en="Overview">概要</div>
+                                <div class="detail-value" data-ja="デジタル製品・ソフトウェアのサイバーセキュリティ要件を定める規則。2024年12月10日発効。" data-en="Regulation establishing cybersecurity requirements for digital products and software. Entered into force December 10, 2024.">デジタル製品・ソフトウェアのサイバーセキュリティ要件を定める規則。2024年12月10日発効。</div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="施行タイムライン" data-en="Implementation Timeline">施行タイムライン</div>
+                                <div class="detail-value">
+                                    <ul>
+                                        <li data-ja="2024/12/10: 発効" data-en="Dec 10, 2024: Entry into force">2024/12/10: 発効</li>
+                                        <li data-ja="2026/9/11: 脆弱性報告義務開始" data-en="Sep 11, 2026: Vulnerability reporting obligations start">2026/9/11: 脆弱性報告義務開始</li>
+                                        <li data-ja="2027/12/11: 主要義務の適用開始" data-en="Dec 11, 2027: Main obligations apply">2027/12/11: 主要義務の適用開始</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="主要な要件" data-en="Key Requirements">主要な要件</div>
+                                <div class="detail-value">
+                                    <ul>
+                                        <li data-ja="セキュリティ・バイ・デザイン" data-en="Security-by-design">セキュリティ・バイ・デザイン</li>
+                                        <li data-ja="脆弱性管理" data-en="Vulnerability management">脆弱性管理</li>
+                                        <li data-ja="悪用された脆弱性の報告義務" data-en="Actively exploited vulnerability reporting">悪用された脆弱性の報告義務</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="regulation-item" data-keywords="gdpr data protection privacy personal data">
+                        <div class="regulation-header">
+                            <div>
+                                <div class="regulation-name">GDPR (General Data Protection Regulation)</div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:0.5rem;">
+                                <span class="regulation-status status-active" data-ja="施行中" data-en="In Effect">施行中</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                        </div>
+                        <div class="regulation-details">
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="概要" data-en="Overview">概要</div>
+                                <div class="detail-value" data-ja="2018年5月施行。EU域内の個人データ保護に関する包括的規則。" data-en="In effect since May 2018. Comprehensive regulation on personal data protection within the EU.">2018年5月施行。EU域内の個人データ保護に関する包括的規則。</div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="サイバーセキュリティ関連要件" data-en="Cybersecurity-Related Requirements">サイバーセキュリティ関連要件</div>
+                                <div class="detail-value">
+                                    <ul>
+                                        <li data-ja="適切な技術的・組織的セキュリティ措置" data-en="Appropriate technical and organizational security measures">適切な技術的・組織的セキュリティ措置</li>
+                                        <li data-ja="データ漏洩の72時間以内の監督機関への通知" data-en="Breach notification to supervisory authority within 72 hours">データ漏洩の72時間以内の監督機関への通知</li>
+                                        <li data-ja="影響を受けた個人への通知" data-en="Notification to affected individuals">影響を受けた個人への通知</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="regulation-item" data-keywords="digital omnibus package reporting harmonization">
+                        <div class="regulation-header">
+                            <div>
+                                <div class="regulation-name" data-ja="Digital Omnibus Package（報告一元化）" data-en="Digital Omnibus Package (Reporting Harmonization)">Digital Omnibus Package（報告一元化）</div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:0.5rem;">
+                                <span class="regulation-status status-draft" data-ja="2026年1月公開予定" data-en="Expected Jan 2026">2026年1月公開予定</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                        </div>
+                        <div class="regulation-details">
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="概要" data-en="Overview">概要</div>
+                                <div class="detail-value" data-ja="複数のEU法（NIS2、GDPR、DORA、CRA、eIDAS等）にまたがるインシデント報告義務を一元化する提案。" data-en="Proposal to harmonize incident reporting obligations across multiple EU laws (NIS2, GDPR, DORA, CRA, eIDAS, etc.).">複数のEU法（NIS2、GDPR、DORA、CRA、eIDAS等）にまたがるインシデント報告義務を一元化する提案。</div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="主な特徴" data-en="Key Features">主な特徴</div>
+                                <div class="detail-value">
+                                    <ul>
+                                        <li data-ja="単一報告窓口の設立" data-en="Single-entry point establishment">単一報告窓口の設立</li>
+                                        <li data-ja="ENISAの役割強化" data-en="Enhanced role for ENISA">ENISAの役割強化</li>
+                                        <li data-ja="統合報告スキーム" data-en="Consolidated reporting scheme">統合報告スキーム</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- China Section -->
+            <div class="region-section" data-region="cn">
+                <div class="region-header cn">
+                    <span class="region-flag">🇨🇳</span>
+                    <span class="region-title" data-ja="中国" data-en="China">中国</span>
+                </div>
+                <div class="regulation-list">
+                    <div class="regulation-item" data-keywords="csl cybersecurity law 网络安全法 amendment">
+                        <div class="regulation-header">
+                            <div>
+                                <div class="regulation-name" data-ja="サイバーセキュリティ法（CSL）改正" data-en="Cybersecurity Law (CSL) Amendment">サイバーセキュリティ法（CSL）改正</div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:0.5rem;">
+                                <span class="regulation-status status-active" data-ja="2026年1月施行" data-en="Effective Jan 2026">2026年1月施行</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                        </div>
+                        <div class="regulation-details">
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="概要" data-en="Overview">概要</div>
+                                <div class="detail-value" data-ja="2017年施行のCSLの初の大規模改正。2025年10月28日成立、2026年1月1日施行。" data-en="First major overhaul of CSL since 2017. Passed Oct 28, 2025, effective Jan 1, 2026.">2017年施行のCSLの初の大規模改正。2025年10月28日成立、2026年1月1日施行。</div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="主要な変更点" data-en="Key Changes">主要な変更点</div>
+                                <div class="detail-value">
+                                    <ul>
+                                        <li data-ja="罰則強化: 最大1,000万元（約1.41億ドル）、個人責任も追加" data-en="Increased penalties: Up to RMB 10 million, personal liability added">罰則強化: 最大1,000万元（約1.41億ドル）、個人責任も追加</li>
+                                        <li data-ja="即時罰金: 事前警告なしでの罰金執行が可能に" data-en="Immediate fines: Penalties without prior warning now possible">即時罰金: 事前警告なしでの罰金執行が可能に</li>
+                                        <li data-ja="インシデント報告: CIIOは重大インシデントを60分以内に初期報告" data-en="Incident reporting: CIIOs must submit initial notification within 60 minutes">インシデント報告: CIIOは重大インシデントを60分以内に初期報告</li>
+                                        <li data-ja="域外適用の拡大: 中国のサイバーセキュリティを害する海外活動に適用" data-en="Expanded extraterritorial reach: Applies to overseas activities harming China's cybersecurity">域外適用の拡大: 中国のサイバーセキュリティを害する海外活動に適用</li>
+                                        <li data-ja="AI統治: AIガバナンスが基本法に初めて明文化" data-en="AI governance: First time AI governance formally written into foundational law">AI統治: AIガバナンスが基本法に初めて明文化</li>
+                                        <li data-ja="サプライチェーン責任: 非準拠製品購入で最大購入額の10倍の罰金" data-en="Supply chain accountability: Up to 10x purchase amount for non-compliant products">サプライチェーン責任: 非準拠製品購入で最大購入額の10倍の罰金</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="減軽・免除規定" data-en="Leniency Provisions">減軽・免除規定</div>
+                                <div class="detail-value" data-ja="自主的な是正、協力、初回・軽微な違反などの場合、罰則の軽減または免除の可能性あり。" data-en="Penalties may be reduced or waived for voluntary correction, cooperation, first-time/minor violations, etc.">自主的な是正、協力、初回・軽微な違反などの場合、罰則の軽減または免除の可能性あり。</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="regulation-item" data-keywords="dsl data security law 数据安全法">
+                        <div class="regulation-header">
+                            <div>
+                                <div class="regulation-name" data-ja="データセキュリティ法（DSL）" data-en="Data Security Law (DSL)">データセキュリティ法（DSL）</div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:0.5rem;">
+                                <span class="regulation-status status-active" data-ja="施行中" data-en="In Effect">施行中</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                        </div>
+                        <div class="regulation-details">
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="概要" data-en="Overview">概要</div>
+                                <div class="detail-value" data-ja="2021年9月施行。データの収集、保存、処理、使用、提供に関する包括的な規制。" data-en="Effective September 2021. Comprehensive regulation on data collection, storage, processing, use, and provision.">2021年9月施行。データの収集、保存、処理、使用、提供に関する包括的な規制。</div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="主要な要件" data-en="Key Requirements">主要な要件</div>
+                                <div class="detail-value">
+                                    <ul>
+                                        <li data-ja="データ分類・等級保護制度" data-en="Data classification and graded protection system">データ分類・等級保護制度</li>
+                                        <li data-ja="重要データの識別・保護" data-en="Identification and protection of important data">重要データの識別・保護</li>
+                                        <li data-ja="データ越境移転規制" data-en="Cross-border data transfer regulations">データ越境移転規制</li>
+                                        <li data-ja="データセキュリティ審査" data-en="Data security review">データセキュリティ審査</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="regulation-item" data-keywords="pipl personal information protection law 个人信息保护法">
+                        <div class="regulation-header">
+                            <div>
+                                <div class="regulation-name" data-ja="個人情報保護法（PIPL）" data-en="Personal Information Protection Law (PIPL)">個人情報保護法（PIPL）</div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:0.5rem;">
+                                <span class="regulation-status status-active" data-ja="施行中" data-en="In Effect">施行中</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                        </div>
+                        <div class="regulation-details">
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="概要" data-en="Overview">概要</div>
+                                <div class="detail-value" data-ja="2021年11月施行。中国版のGDPRとも呼ばれる個人情報保護の基本法。" data-en="Effective November 2021. Often called China's GDPR - fundamental law on personal information protection.">2021年11月施行。中国版のGDPRとも呼ばれる個人情報保護の基本法。</div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="主要な要件" data-en="Key Requirements">主要な要件</div>
+                                <div class="detail-value">
+                                    <ul>
+                                        <li data-ja="同意に基づく処理、目的制限" data-en="Consent-based processing, purpose limitation">同意に基づく処理、目的制限</li>
+                                        <li data-ja="データ主体の権利（アクセス、訂正、削除等）" data-en="Data subject rights (access, correction, deletion, etc.)">データ主体の権利（アクセス、訂正、削除等）</li>
+                                        <li data-ja="越境データ移転の制限" data-en="Cross-border data transfer restrictions">越境データ移転の制限</li>
+                                        <li data-ja="データ保護責任者の設置要件" data-en="DPO appointment requirements">データ保護責任者の設置要件</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="regulation-item" data-keywords="minor children protection 未成年人 cac">
+                        <div class="regulation-header">
+                            <div>
+                                <div class="regulation-name" data-ja="未成年者個人情報保護規則" data-en="Minors' Personal Information Protection Rules">未成年者個人情報保護規則</div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:0.5rem;">
+                                <span class="regulation-status status-active" data-ja="2026年1月期限" data-en="Deadline Jan 2026">2026年1月期限</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                        </div>
+                        <div class="regulation-details">
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="概要" data-en="Overview">概要</div>
+                                <div class="detail-value" data-ja="未成年者の個人情報を収集する企業に対するコンプライアンス監査・届出要件。" data-en="Compliance audit and filing requirements for companies collecting minors' personal information.">未成年者の個人情報を収集する企業に対するコンプライアンス監査・届出要件。</div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label" data-ja="要件" data-en="Requirements">要件</div>
+                                <div class="detail-value">
+                                    <ul>
+                                        <li data-ja="2026年1月31日までに地方CACへの届出完了" data-en="Complete filing to local CAC by January 31, 2026">2026年1月31日までに地方CACへの届出完了</li>
+                                        <li data-ja="収集する情報の種類・量の報告" data-en="Report on types and volume of information collected">収集する情報の種類・量の報告</li>
+                                        <li data-ja="影響評価報告書の提出" data-en="Submit impact assessment report">影響評価報告書の提出</li>
+                                        <li data-ja="誓約書への署名" data-en="Signed letter of undertaking">誓約書への署名</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p data-ja="本情報は参考用であり、法的助言を構成するものではありません。最新の正確な情報については、各国・地域の公式資料をご確認ください。" data-en="This information is for reference only and does not constitute legal advice. Please consult official sources for the latest accurate information.">本情報は参考用であり、法的助言を構成するものではありません。最新の正確な情報については、各国・地域の公式資料をご確認ください。</p>
+    </footer>
+
+    <script>
+        // Language toggle
+        let currentLang = 'ja';
+        const langBtns = document.querySelectorAll('.lang-btn');
+
+        langBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentLang = btn.dataset.lang;
+                langBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                updateLanguage();
+            });
+        });
+
+        function updateLanguage() {
+            document.querySelectorAll('[data-ja]').forEach(el => {
+                el.textContent = el.dataset[currentLang];
+            });
+
+            const searchBox = document.getElementById('searchBox');
+            searchBox.placeholder = searchBox.dataset[`placeholder${currentLang === 'ja' ? 'Ja' : 'En'}`];
+        }
+
+        // Region filter
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const sections = document.querySelectorAll('.region-section');
+        const timelineItems = document.querySelectorAll('.timeline-item');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                const region = btn.dataset.region;
+
+                sections.forEach(section => {
+                    if (region === 'all' || section.dataset.region === region) {
+                        section.classList.remove('hidden');
+                    } else {
+                        section.classList.add('hidden');
+                    }
+                });
+
+                timelineItems.forEach(item => {
+                    if (region === 'all' || item.dataset.region === region) {
+                        item.classList.remove('hidden');
+                    } else {
+                        item.classList.add('hidden');
+                    }
+                });
+            });
+        });
+
+        // Expand/collapse regulations
+        document.querySelectorAll('.regulation-header').forEach(header => {
+            header.addEventListener('click', () => {
+                header.parentElement.classList.toggle('expanded');
+            });
+        });
+
+        // Search functionality
+        const searchBox = document.getElementById('searchBox');
+        searchBox.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+
+            document.querySelectorAll('.regulation-item').forEach(item => {
+                const name = item.querySelector('.regulation-name').textContent.toLowerCase();
+                const keywords = item.dataset.keywords?.toLowerCase() || '';
+                const details = item.querySelector('.regulation-details')?.textContent.toLowerCase() || '';
+
+                if (name.includes(query) || keywords.includes(query) || details.includes(query)) {
+                    item.classList.remove('hidden');
+                } else {
+                    item.classList.add('hidden');
+                }
+            });
+
+            // Show sections that have visible items
+            sections.forEach(section => {
+                const visibleItems = section.querySelectorAll('.regulation-item:not(.hidden)');
+                if (visibleItems.length === 0 && query !== '') {
+                    section.classList.add('hidden');
+                } else {
+                    const activeFilter = document.querySelector('.filter-btn.active').dataset.region;
+                    if (activeFilter === 'all' || section.dataset.region === activeFilter) {
+                        section.classList.remove('hidden');
+                    }
+                }
+            });
+        });
+
+        // Initialize all regulations as collapsed
+        document.querySelectorAll('.regulation-item').forEach(item => {
+            item.classList.remove('expanded');
+        });
+    </script>
+</body>
+</html>
